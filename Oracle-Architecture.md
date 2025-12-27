@@ -1,3 +1,6 @@
+
+<img width="1076" height="755" alt="image" src="https://github.com/user-attachments/assets/aa0c4f24-cf00-4df7-bd88-4ea2e9d52a0c" />
+
 # Defination
 
 * Oracle Architecture is the framework of an Oracle Database that describes how memory structures, background processes, and physical files work together to process user requests, store data, and ensure data integrity and recovery.
@@ -69,7 +72,7 @@ That means:
 * Improves Scalability ----- Database can handle more users efficiently
 
 > Soft Parse vs Hard Parse
-<html>
+<pre><html>
 <body>
 <!--StartFragment--><html><head></head><body>
 Type | Description | Performance
@@ -79,7 +82,7 @@ Hard Parse | SQL not found, full parsing required | Slow
 
 </body></html><!--EndFragment-->
 </body>
-</html>
+</html></pre>
 
 
 ### 2. Data Dictonary
@@ -286,7 +289,7 @@ or Large Pool (if configured)
 * This is done so that multiple users can share a limited number of server processes.
 
 # Difference between PGA & UGA 
-<html>
+<pre><html>
 <body>
 <!--StartFragment--><html><head></head><body>
 Feature | UGA | PGA
@@ -298,7 +301,7 @@ Location | PGA or SGA | Always PGA
 
 </body></html><!--EndFragment-->
 </body>
-</html>
+</html></pre>
 
 
 
