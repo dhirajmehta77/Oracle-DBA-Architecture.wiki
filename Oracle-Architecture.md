@@ -72,18 +72,9 @@ That means:
 * Improves Scalability ----- Database can handle more users efficiently
 
 > Soft Parse vs Hard Parse
-<pre><html>
-<body>
-<!--StartFragment--><html><head></head><body>
-Type | Description | Performance
--- | -- | --
-Soft Parse | SQL found in Library Cache and reused | Fast
-Hard Parse | SQL not found, full parsing required | Slow
 
-</body></html><!--EndFragment-->
-</body>
-</html></pre>
-
+* Soft Parse ------ SQL found in Library Cache and reused ( Fast )
+* Hard Parse ------ SQL not found, full parsing required ( Slow )
 
 ### 2. Data Dictonary
 * Data Dictionary is a place where Oracle stores information about the structure of the database, not the actual data.
@@ -289,19 +280,16 @@ or Large Pool (if configured)
 * This is done so that multiple users can share a limited number of server processes.
 
 # Difference between PGA & UGA 
-<pre><html>
-<body>
-<!--StartFragment--><html><head></head><body>
-Feature | UGA | PGA
--- | -- | --
-Scope | Session-specific | Process-specific
-Stores | Session state | Execution work area
-Shared? | Depends on mode | Always private
-Location | PGA or SGA | Always PGA
-
-</body></html><!--EndFragment-->
-</body>
-</html></pre>
+<pre>PGA (Program Global Area)    | UGA (User Global Area)
+----------------------------------|----------------------------------
+Process-specific memory           | Session-specific memory
+Allocated per server process      | Allocated per user session
+Used for SQL execution work       | Used to maintain session state
+Stores sort & hash work areas     | Stores session info & cursor state
+Always private to a process       | Sharing depends on server mode
+Always located in PGA             | Located in PGA (Dedicated Server)
+                                  | Located in SGA (Shared Server)
+Used during query execution       | Active from login to session end</pre>
 
 
 
