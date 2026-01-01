@@ -5,19 +5,19 @@ If the physical area does not exist, then no data can exist, and the database wi
 
 # Why Is the Physical Area Required
 
-1) For Permanent Data Storage
+1. For Permanent Data Storage
 Memory (RAM) is temporary; when the system shuts down, all data in memory is lost.
 That is why Oracle uses data files, where data is stored permanently on disk.
 
 * If data files do not exist → user data cannot be stored → the database becomes useless.
 
-2) For Crash and Failure Recovery
+2. For Crash and Failure Recovery
 Redo Log Files store a record of all database changes.
 If the system crashes, Oracle uses redo logs to recover committed transactions.
 
 * If redo log files do not exist → crash recovery is not possible → data loss will occur.
 
-3) To Track Database Structure and SCN
+3. To Track Database Structure and SCN
 
 The control file acts as the database map. It stores:
 * Locations of data files
@@ -82,8 +82,7 @@ At any time, only one group is CURRENT. LGWR writes redo data only to the curren
 ## Redo Log Group Status 
 
 You can see group status using:
-<pre>SELECT group#, status, sequence#
-FROM v$log;</pre>
+<pre>SELECT group#, status, sequence# FROM v$log;</pre>
 
 1. CURRENT
 
@@ -93,7 +92,7 @@ FROM v$log;</pre>
 * On log switch, this group changes
 * CURRENT redo log is actively used by LGWR for redo generation.
 
-2.ACTIVE
+2. ACTIVE
 
 * Log switch has occurred
 * Redo data is still needed for instance recovery
@@ -195,9 +194,7 @@ TO GROUP 4;</pre>
 <pre>ALTER SYSTEM SWITCH LOGFILE;</pre>
 
 Verify log switch
-<pre>SELECT group#, status, sequence#
-FROM v$log
-ORDER BY group#;</pre>
+<pre>SELECT group#, status, sequence# FROM v$log ORDER BY group#;</pre>
 
 ## What is an Archive Redo Log File
 
@@ -262,9 +259,7 @@ WHERE  status = 'VALID';</pre>
 
 4. Check Actual Archived Redo Log Files
 
-<pre>SELECT name
-FROM   v$archived_log
-ORDER  BY sequence#;</pre>
+<pre>SELECT name FROM   v$archived_log ORDER  BY sequence#;</pre>
 
 ## Enable ARCHIVELOG Mode in Oracle Database
 
@@ -280,6 +275,263 @@ ALTER DATABASE OPEN;
 ARCHIVE LOG LIST;</pre>
 
 
+#  Control file 
+
+* A Control File is a small but extremely critical binary file of an Oracle database.
+It contains the physical structure, identity, and current status of the database.
+Oracle cannot start, mount, or open the database without a control file.
+* Control file is the brain + identity card of the database.
+
+## Functions of Control File
+
+The main functions of the control file are:
+
+1. Stores the database name and creation time
+2. Maintains the list and locations of datafiles
+3. Stores redo log group and member information
+4. Records checkpoint information
+5. Maintains backup and recovery metadata
+6. Helps Oracle during startup, recovery, and consistency checks
+
+## What Information is Stored in the Control File
+
+The control file contains:
+
+1. Database name and DBID
+2. Database creation timestamp
+3. Names and paths of all datafiles
+4. Names and paths of redo log files
+5. Redo log group numbers and status
+6. Checkpoint SCN information
+7. Tablespace information
+8. Archived log history
+9. RMAN backup metadata
+
+## Importance of Control File
+
+Without a control file:
+
+* Oracle does not know where datafiles are
+* Oracle does not know redo log structure
+* Database cannot be opened
+
+## Why Control File Multiplexing is Required
+
+Multiplexing means:
+
+* Keeping multiple copies of control file
+* Each copy on a separate physical disk
+
+Oracle writes the same information simultaneously to all copies.
+
+## Control File Locations
+
+<pre>SHOW PARAMETER control_files;</pre>
+
+
+## Control file contents - text diagram
+<pre>
++--------------------------------------------------+
+|                  CONTROL FILE                    |
++--------------------------------------------------+
+|                                                  |
+|  Database Name & Database ID (DB_NAME, DBID)     |
+|  ------------------------------------------------|
+|  Creation Timestamp (DB create date & time)      |
+|                                                  |
+|  ------------------------------------------------|
+|  Datafile Information                            |
+|    - Datafile name & location                    |
+|    - Datafile number                             |
+|    - Datafile status (ONLINE / OFFLINE)          |
+|    - Checkpoint SCN of datafiles                 |
+|                                                  |
+|  ------------------------------------------------|
+|  Redo Log Information                            |
+|    - Redo log group number                       |
+|    - Redo log member names & paths               |
+|    - Redo log status (CURRENT / ACTIVE / etc.)   |
+|    - Log sequence numbers                        |
+|                                                  |
+|  ------------------------------------------------|
+|  Checkpoint Information                          |
+|    - Database checkpoint SCN                     |
+|    - Datafile checkpoint SCN                     |
+|    - Last checkpoint time                        |
+|                                                  |
+|  ------------------------------------------------|
+|  Archive Log Information (ARCHIVELOG mode)       |
+|    - Archived log sequence numbers               |
+|    - Archive log history                         |
+|    - Last archived log info                      |
+|                                                  |
+|  ------------------------------------------------|
+|  Tablespace Information                          |
+|    - Tablespace names                            |
+|    - Tablespace IDs                              |
+|                                                  |
+|  ------------------------------------------------|
+|  Backup Information                              |
+|    - RMAN backup records                         |
+|    - Backup piece information                    |
+|                                                  |
+|  ------------------------------------------------|
+|  Recovery Information                            |
+|    - Required redo for recovery                  |
+|    - Recovery start/end SCN                      |
+|                                                  |
++--------------------------------------------------+
+</pre>
+
+# Data files 
+
+* A datafile is a physical file on disk that stores the actual data of the Oracle database.
+All database objects such as:
+
+* tables
+* indexes
+* undo & temporary data
+* User inserted records
+* Metadata related structures (segment, extents, blocks)
+are physically stored inside datafiles.
+
+> Without datafiles, a database cannot store any data.
+
+## Functions of a Datafile
+
+1. Store Actual Database Data
+
+Datafiles store:
+* Table data
+* Index data
+* Undo data
+* Data dictionary information
+
+Every tablespace consists of one or more datafiles.
+
+2. Provide Persistent Storage
+
+* Datafiles keep data permanently on disk.
+* Even if the database is shut down, data remains safe in datafiles.
+
+3. Support Read & Write Operations
+
+* Server processes read data blocks from datafiles into the Database Buffer Cache.
+* DBWR writes dirty blocks from buffer cache back to datafiles.
+
+4. Maintain Data Consistency
+
+* Changes are first recorded in redo logs.
+* After commit and DBWR activity, final consistent data is stored in datafiles.
+
+5. Enable Recovery
+
+During instance or media recovery, Oracle uses:
+* Datafiles
+* Redo logs
+* Undo data
+Datafiles are restored from backup and then recovered using redo.
+
+6. Store Tablespace Information
+
+* Each datafile belongs to only one tablespace.
+Datafile header stores:
+* Tablespace ID
+* Checkpoint SCN
+* File status
+
+7. Support Database Growth
+
+Datafiles can:
+* Be resized
+* Use AUTOEXTEND
+* New datafiles can be added to tablespaces
+
+
+## Information Stored in Datafiles
+
+1. User Data
+
+* Table rows (actual records)
+* Column values
+* LOB data (CLOB, BLOB, etc.)
+
+2. Index Data
+
+* Index blocks used for fast data access
+* B-tree and bitmap index structures
+
+3. Undo Data
+
+* Old versions of data blocks
+Used for:
+* Rollback
+* Read consistency
+* Transaction recovery
+
+4. Data Dictionary Data
+
+* Metadata about database objects
+
+Examples:
+* Table definitions
+* Column definitions
+* User information
+* Privileges
+
+5. Segment Information
+
+* Segment headers
+* Free space management info
+* Extent allocation details
+
+6. Control Information in Datafile Header
+(stored in the datafile header, not in blocks)
+
+* File number
+* Tablespace ID & name
+* Checkpoint SCN
+* Creation timestamp
+* File status (ONLINE / OFFLINE)
+
+7. Checkpoint Information
+
+* Latest checkpoint SCN
+* Used during crash & instance recovery
+
+## Importance of datafile 
+
+* Datafiles are important because they store the actual database data permanently and are essential for database operations, consistency, and recovery.
+
+## Datafile size & location
+
+<pre>SELECT name FROM v$datafile;</pre>
+<pre>SELECT tablespace_name, file_name FROM dba_data_files;</pre>
+<pre>SELECT tablespace_name,
+       file_name,
+       bytes/1024/1024 AS size_mb
+FROM dba_data_files;</pre>
+
+## Add Datafile to an Existing Tablespace & with AUTOEXTEND
+
+<pre>ALTER TABLESPACE users
+ADD DATAFILE '/u01/app/oracle/oradata/ORCL/users02.dbf'
+SIZE 500M;</pre>
+
+<pre>ALTER TABLESPACE users
+ADD DATAFILE '/u01/app/oracle/oradata/ORCL/users03.dbf'
+SIZE 500M
+AUTOEXTEND ON
+NEXT 100M
+MAXSIZE 5G;</pre>
+
+## How to Add New Tablespace with Datafile
+<pre>CREATE TABLESPACE app_data
+DATAFILE '/u01/app/oracle/oradata/ORCL/app_data01.dbf'
+SIZE 500M
+AUTOEXTEND ON
+NEXT 100M
+MAXSIZE 5G;</pre>
 
 
 
