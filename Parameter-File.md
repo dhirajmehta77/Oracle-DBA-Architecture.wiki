@@ -13,7 +13,6 @@ Oracle must know:
 All this information is read from the Parameter File.
 > Without a parameter file, the Oracle database instance cannot start.
 
-
 # There are 2 Types of Parameter Files
 
 1. PFILE 
@@ -162,7 +161,7 @@ SPFILE (Server Parameter File)
 
 # How to Start a Database When Both PFILE and SPFILE Are Missing and the DB Is Down
 
- Create a Minimal PFILE and Start the Database
+Create a Minimal PFILE and Start the Database
 * Step 1: Manually Create a Minimal PFILE
 At the OS level, create a text file:
 Location
@@ -281,7 +280,7 @@ SCOPE OPTIONS (DYNAMIC PARAMETERS)
 Any change to a static parameter requires a database restart to take effect.
 * Static parameters are read only at instance startup.
 * Static parameters cannot be changed in memory
-> STATIC parameter ke liye SCOPE=MEMORY ya SCOPE=BOTH use nahi kar sakte.
+> We can not use SCOPE=MEMORY or  SCOPE=BOTH for STATIC parameter.
 <img width="611" height="275" alt="image" src="https://github.com/user-attachments/assets/0a03b79b-b67f-4f24-a09e-81db48a5937a" />
 
 ## Why Static Parameters Important
@@ -322,20 +321,6 @@ ALTER SYSTEM SET parameter=value SCOPE=SPFILE
           New Value Active
 </pre>
 
-# Dynamic Parameter vs Static Parameter
-<pre><html>
-<body>
-<!--StartFragment--><html><head></head><body>
-Feature | Dynamic | Static
--- | -- | --
-Change at runtime | ✅ Yes | ❌ No
-Needs restart | ❌ No | ✅ Yes
-ALTER SYSTEM allowed | ✅ Yes | ❌ No
-Stored in SPFILE | Optional | Required
-
-</body></html><!--EndFragment-->
-</body>
-</html></pre>
 
 # How to Check if a Parameter Is Static or Dynamic
 
@@ -344,7 +329,7 @@ Stored in SPFILE | Optional | Required
 * Using V$PARAMETER (Most Common)
 
 <pre>SELECT name, issys_modifiable FROM v$parameter WHERE name = 'db_block_size';</pre>
-Output:
+* Output:
 <img width="832" height="130" alt="1111111111" src="https://github.com/user-attachments/assets/6d4d4e84-f8ee-4320-8b85-6f8260cd3f4e" />
 
 
@@ -353,7 +338,7 @@ Output:
 *  Using V$PARAMETER (Most Common)
 
 <pre>SELECT name, issys_modifiable FROM v$parameter WHERE name = 'optimizer_mode';</pre>
-Output:
+* Output:
 <img width="834" height="138" alt="image" src="https://github.com/user-attachments/assets/55aa83e1-902b-4d70-934e-e846315b45ad" />
 
 # How to change specific parameters with Scope=both/spfile/memory
