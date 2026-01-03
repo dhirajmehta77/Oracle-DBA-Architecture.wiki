@@ -20,7 +20,7 @@ It acts as the primary troubleshooting file for DBAs.
 <pre>
 +----------------------------------------------------+
 |                 ALERT LOG FILE                     |
-|   (alert_<instance_name>.log)                      |
+|    (alert_<instance_name>.log)                     |
 +----------------------------------------------------+
 |                                                    |
 | 1. Database Startup Information                    |
@@ -34,7 +34,7 @@ It acts as the primary troubleshooting file for DBAs.
 |                                                    |
 | 3. Redo Log Activity                               |
 |    - Log switch (Group n → Group m)                |
-|    - Log file archival status                     |
+|    - Log file archival status                      |
 |                                                    |
 | 4. Checkpoint Information                          |
 |    - Checkpoint started                            |
@@ -69,7 +69,7 @@ It acts as the primary troubleshooting file for DBAs.
 </pre>
 
 ## Alert Log Location
-<pre>select value from v$diag_info where name='Diag Trace';</[pre>
+<pre>select value from v$diag_info where name='Diag Trace';</pre>
 
 ## How do you check or monitor the Alert Log File
 
@@ -78,7 +78,7 @@ On Linux systems:
 
 ## we can also check it ADRCI
 
- ADRCI (Automatic Diagnostic Repository Command Interpreter) is a command-line tool used to view and manage diagnostic data such as alert logs and trace files stored in ADR.
+ADRCI (Automatic Diagnostic Repository Command Interpreter) is a command-line tool used to view and manage diagnostic data such as alert logs and trace files stored in ADR.
 
 * Step 1: Start ADRCI
 <pre>adrci</pre>
